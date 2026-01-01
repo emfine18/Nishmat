@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nishmat - 40 Day Journey</title>
+    
+    <!-- iOS Web App Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Nishmat">
+    <meta name="theme-color" content="#f5f1e8">
+    
+    <!-- App Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%236b7c5d'/><text x='90' y='120' font-size='80' text-anchor='middle' font-family='serif' fill='white' font-weight='bold'>נ</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%236b7c5d'/><text x='50' y='70' font-size='50' text-anchor='middle' font-family='serif' fill='white' font-weight='bold'>נ</text></svg>">
+    
+    <!-- Manifest -->
+    <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Nishmat 40 Day Journey&quot;,&quot;short_name&quot;:&quot;Nishmat&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;%23f5f1e8&quot;,&quot;theme_color&quot;:&quot;%236b7c5d&quot;}">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --parchment: #f5f1e8;
+            --ink: #2a2520;
+            --gold: #6b7c5d;
+            --clay: #6b7c5d;
+            --olive: #6b7c5d;
+            --shadow: rgba(42, 37, 32, 0.15);
+        }
+
+        body {
+            font-family: 'Noto Serif', serif;
+            background: linear-gradient(135deg, #f5f1e8 0%, #e8dcc8 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* iOS standalone mode adjustments */
+        @media (display-mode: standalone) {
+            body {
+                padding-top: max(2rem, env(safe-area-inset-top));
+                padding-bottom: max(2rem, env(safe-area-inset-bottom));
+            }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(107, 124, 93, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(107, 124, 93, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInDown 0.8s ease forwards;
+        }
+
+        @keyframes fadeInDown {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+        }
+
+        h1 {
+            font-family: 'Noto Serif Hebrew', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.02em;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--clay);
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px var(--shadow);
+            border: 1px solid rgba(107, 124, 93, 0.2);
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+            animation-delay: 0.2s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+            from { opacity: 0; }
+        }
+
+        .start-section {
+            animation-delay: 0.3s;
+        }
+
+        .calendar-section {
+            animation-delay: 0.4s;
+        }
+
+        .prayer-section {
+            animation-delay: 0.5s;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        ul li::before {
+            content: "•";
+            color: #6b7c5d;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .collapsible-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            padding: 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .collapsible-header:hover .expand-icon {
+            transform: scale(1.1);
+        }
+
+        .expand-icon {
+            font-size: 2rem;
+            font-weight: 300;
+            color: #6b7c5d;
+            transition: all 0.3s ease;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .expand-icon.expanded {
+            transform: none;
+        }
+
+        .collapsible-content {
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.4s ease;
+        }
+
+        .collapsible-content.hidden {
+            max-height: 0;
+        }
+
+        .collapsible-content.expanded {
+            max-height: 2000px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(to bottom, #6b7c5d, #5a6b4d);
+            border-radius: 2px;
+        }
+
+        .date-input-wrapper {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 100%;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 0;
+        }
+
+        @media (min-width: 768px) {
+            .input-group {
+                min-width: 200px;
+                flex: 1;
+            }
+
+            .button-group {
+                width: auto;
+                flex: 0 0 auto;
+            }
+
+            .button-group button {
+                flex: 0 0 auto;
+            }
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--clay);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #6b7c5d;
+            border-radius: 8px;
+            font-family: 'Noto Serif', serif;
+            font-size: 1rem;
+            background: white;
+            color: var(--ink);
+            transition: all 0.3s ease;
+        }
+
+        input[type="time"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #6b7c5d;
+            border-radius: 8px;
+            font-family: 'Noto Serif', serif;
+            font-size: 1rem;
+            background: white;
+            color: var(--ink);
+            transition: all 0.3s ease;
+        }
+
+        input[type="date"]:focus,
+        input[type="time"]:focus {
+            outline: none;
+            border-color: #5a6b4d;
+            box-shadow: 0 0 0 3px rgba(107, 124, 93, 0.1);
+        }
+
+        button {
+            padding: 0.75rem 1rem;
+            background: linear-gradient(135deg, #6b7c5d, #5a6b4d);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Noto Serif', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(107, 124, 93, 0.3);
+            text-align: center;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(107, 124, 93, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            border: 2px solid #6b7c5d;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .day-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #6b7c5d, #5a6b4d);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .day-cell:hover::before {
+            opacity: 0.1;
+        }
+
+        .day-cell.completed {
+            background: linear-gradient(135deg, #6b7c5d, #5a6b4d);
+            border-color: #5a6b4d;
+            color: white;
+        }
+
+        .day-cell.completed::before {
+            opacity: 0;
+        }
+
+        .day-cell.today {
+            border-width: 3px;
+            border-color: #5a6b4d;
+            box-shadow: 0 0 0 3px rgba(107, 124, 93, 0.2);
+        }
+
+        .day-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .day-date {
+            font-size: 0.7rem;
+            color: var(--clay);
+            position: relative;
+            z-index: 1;
+            margin-top: 0.25rem;
+        }
+
+        .day-cell.completed .day-date {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .checkmark {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            font-size: 1rem;
+            z-index: 2;
+        }
+
+        .prayer-text {
+            font-family: 'Noto Serif Hebrew', serif;
+            font-size: 1.3rem;
+            line-height: 2.2;
+            text-align: right;
+            direction: rtl;
+            padding: 2rem;
+            background: transparent;
+            border-right: 4px solid #6b7c5d;
+            margin-bottom: 1.5rem;
+        }
+
+        .prayer-text p {
+            margin-bottom: 1.5rem;
+        }
+
+        .english-title {
+            font-family: 'Noto Serif', serif;
+            font-size: 1.1rem;
+            color: var(--clay);
+            text-align: left;
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(107, 124, 93, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6b7c5d, #5a6b4d);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #6b7c5d;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--clay);
+            margin-top: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--clay);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .calendar-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+                gap: 0.5rem;
+            }
+
+            .day-number {
+                font-size: 1.2rem;
+            }
+
+            .day-date {
+                font-size: 0.6rem;
+            }
+
+            .prayer-text {
+                font-size: 1.1rem;
+                line-height: 2;
+                padding: 1.5rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>נִשְׁמַת</h1>
+            <div class="subtitle">40 Day Journey</div>
+        </header>
+
+        <div class="card start-section">
+            <h2 class="section-title">Begin Your Journey</h2>
+            <div class="date-input-wrapper">
+                <div class="input-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="button-group">
+                    <button onclick="startJourney()">Start 40 Days</button>
+                    <button onclick="scrollToText()">Go to Text</button>
+                </div>
+            </div>
+            <div style="margin-top: 1.5rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" id="enableNotifications" onchange="toggleNotifications()" style="width: auto; cursor: pointer;">
+                    <span>Enable daily reminder notifications</span>
+                </label>
+                <div id="notificationTime" class="hidden" style="margin-top: 1rem;">
+                    <label for="reminderTime">Reminder time:</label>
+                    <input type="time" id="reminderTime" value="09:00" style="margin-top: 0.5rem;">
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="animation-delay: 0.35s; opacity: 0; animation: fadeIn 0.8s ease forwards;">
+            <div class="collapsible-header" onclick="toggleAbout()">
+                <h2 class="section-title" style="margin: 0;">About This Practice</h2>
+                <span class="expand-icon" id="expandIcon">+</span>
+            </div>
+            <div id="aboutContent" class="collapsible-content hidden">
+                <div style="line-height: 1.8; color: var(--ink); padding-top: 1rem;">
+                    <p style="margin-bottom: 1rem;">The 40-day recitation of Nishmat Kol Chai is a powerful segulah (spiritual practice) undertaken for significant life needs and blessings.</p>
+                    
+                    <p style="margin-bottom: 1rem;"><strong>Common intentions include:</strong></p>
+                    <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+                        <li>Finding a marriage partner (shidduch)</li>
+                        <li>Healing from illness</li>
+                        <li>Having children</li>
+                        <li>Livelihood and sustenance (parnassah)</li>
+                        <li>Other personal challenges or prayers</li>
+                    </ul>
+                    
+                    <p style="margin-bottom: 1rem;"><strong>Why 40 days?</strong> The number 40 represents transformation in Jewish tradition—40 days Moses was on Mount Sinai, 40 days of rain during the flood. It's a complete cycle of spiritual change.</p>
+                    
+                    <p style="margin-bottom: 1rem;"><strong>The practice:</strong> Nishmat is an expression of profound gratitude to God. By focusing on thankfulness for 40 consecutive days, you cultivate appreciation rather than dwelling on what's lacking, creating a spiritual "vessel" to receive blessings.</p>
+                    
+                    <p style="margin-bottom: 0;"><strong>Important:</strong> The 40 days must be consecutive. If you miss a day, you start over from day 1. You can say it aloud or silently, but it's recommended to move your lips slightly when saying it silently.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card calendar-section hidden" id="calendarSection">
+            <h2 class="section-title">Your Progress</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="daysCompleted">0</div>
+                    <div class="stat-label">Days Completed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="daysRemaining">40</div>
+                    <div class="stat-label">Days Remaining</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="card prayer-section">
+            <h2 class="section-title">Nishmat Prayer</h2>
+            <div class="prayer-text">
+                <p>נִשְׁמַת כָּל חַי תְּבָרֵךְ אֶת שִׁמְךָ ה' אֱלהֵינוּ. וְרוּחַ כָּל בָּשר תְּפָאֵר וּתְרומֵם זִכְרְךָ מַלְכֵּנוּ תָּמִיד: מִן הָעולָם וְעַד הָעולָם אַתָּה אֵל. וּמִבַּלְעָדֶיךָ אֵין לָנוּ מֶלֶךְ גּואֵל וּמושִׁיעַ. פּודֶה וּמַצִּיל וּמְפַרְנֵס וּמְרַחֵם בְּכָל עֵת צָרָה וְצוּקָה. אֵין לָנוּ מֶלֶךְ עוזֵר וְסומֵךְ אֶלָּא אָתָּה:</p>
+
+                <p>אֱלהֵי הָרִאשׁונִים וְהָאַחֲרונִים. אֱלוהַּ כָּל בְּרִיות. אֲדון כָּל תּולָדות. הַמְּהֻלָּל בְּרוב הַתִּשְׁבָּחות. הַמְּנַהֵג עולָמו בְּחֶסֶד וּבְרִיּותָיו בְּרַחֲמִים: וה' לא יָנוּם וְלא יִישָׁן. הַמְעורֵר יְשֵׁנִים. וְהַמֵּקִיץ נִרְדָּמִים. וְהַמֵּשיחַ אִלְמִים. וְהַמַּתִּיר אֲסוּרִים. וְהַסּומֵךְ נופְלִים. וְהַזּוקֵף כְּפוּפִים. לְךָ לְבַדְּךָ אֲנַחְנוּ מודִים:</p>
+
+                <p>אִלּוּ פִינוּ מָלֵא שִׁירָה כַּיָּם. וּלְשׁונֵנוּ רִנָּה כַּהֲמון גַּלָּיו. וְשפְתותֵינוּ שֶׁבַח כְּמֶרְחֲבֵי רָקִיעַ. וְעֵינֵינוּ מְאִירות כַּשֶּׁמֶשׁ וְכַיָּרֵחַ. וְיָדֵינוּ פְרוּשות כְּנִשְׁרֵי שָׁמָיִם. וְרַגְלֵינוּ קַלּות כָּאַיָּלות. אֵין אֲנַחְנוּ מַסְפִּיקִים לְהודות לְךָ ה' אֱלהֵינוּ וֵאלהֵי אֲבותֵינוּ. וּלְבָרֵךְ אֶת שְׁמֶךָ עַל אַחַת מֵאֶלֶף אַלְפֵי אֲלָפִים וְרִבֵּי רְבָבות פְּעָמִים. הַטּובות שֶׁעָשיתָ עִם אֲבותֵינוּ וְעִמָּנוּ:</p>
+
+                <p>מִמִּצְרַיִם גְּאַלְתָּנוּ ה' אֱלהֵינוּ. וּמִבֵּית עֲבָדִים פְּדִיתָנוּ. בְּרָעָב זַנְתָּנוּ. וּבְשבָע כִּלְכַּלְתָּנוּ. מֵחֶרֶב הִצַּלְתָּנוּ. וּמִדֶּבֶר מִלַּטְתָּנוּ. וּמֵחֳלָיִם רָעִים וְנֶאֱמָנִים דִּלִּיתָנוּ:</p>
+
+                <p>עַד הֵנָּה עֲזָרוּנוּ רַחֲמֶיךָ. וְלא עֲזָבוּנוּ חֲסָדֶיךָ וְאַל תִּטְּשֵׁנוּ ה' אֱלהֵינוּ לָנֶצַח:</p>
+
+                <p>עַל כֵּן אֵבָרִים שֶׁפִּלַּגְתָּ בָּנוּ. וְרוּחַ וּנְשָׁמָה שֶׁנָּפַחְתָּ בְּאַפֵּינוּ. וְלָשׁון אֲשֶׁר שמְתָּ בְּפִינוּ. הֵן הֵם. יודוּ וִיבָרְכוּ וִישַׁבְּחוּ וִיפָאֲרוּ וִירומְמוּ וְיַעֲרִיצוּ וְיַקְדִּישׁוּ וְיַמְלִיכוּ אֶת שִׁמְךָ מַלְכֵּנוּ:</p>
+
+                <p>כִּי כָל פֶּה לְךָ יודֶה. וְכָל לָשׁון לְךָ תִשָּׁבַע. וְכָל בֶּרֶךְ לְךָ תִכְרַע. וְכָל קומָה לְפָנֶיךָ תִשְׁתַּחֲוֶה. וְכָל לְּבָבות יִירָאוּךָ. וְכָל קֶרֶב וּכְלָיות יְזַמְּרוּ לִשְׁמֶךָ. כַּדָּבָר שֶׁכָּתוּב. כָּל עַצְמותַי תּאמַרְנָה ה' מִי כָמוךָ. מַצִּיל עָנִי מֵחָזָק מִמֶּנּוּ. וְעָנִי וְאֶבְיון מִגּוזְלו. מִי יִדְמֶה לָּךְ. וּמִי יִשְׁוֶה לָּךְ. וּמִי יַעֲרָךְ לָךְ. הָאֵל הַגָּדול הַגִּבּור וְהַנּורָא אֵל עֶלְיון. קונֵה שָׁמַיִם וָאָרֶץ:</p>
+
+                <p>נְהַלֶּלְךָ וּנְשַׁבֵּחֲךָ וּנְפָאֶרְךָ וּנְבָרֵךְ אֶת שֵׁם קָדְשֶׁךָ. כָּאָמוּר, לְדָוִד, בָּרְכִי נַפְשִׁי אֶת ה'. וְכָל קְרָבַי אֶת שֵׁם קָדְשׁו:</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let startDate = null;
+        let completedDays = new Set();
+        let notificationsEnabled = false;
+
+        // Check if notifications are supported
+        const supportsNotifications = 'Notification' in window && 'serviceWorker' in navigator;
+
+        // Load saved data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('nishmatTracker');
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.startDate) {
+                    const [year, month, day] = data.startDate.split('-');
+                    startDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                }
+                completedDays = new Set(data.completedDays || []);
+                notificationsEnabled = data.notificationsEnabled || false;
+                
+                if (startDate) {
+                    document.getElementById('startDate').value = data.startDate;
+                    renderCalendar();
+                    document.getElementById('calendarSection').classList.remove('hidden');
+                }
+                
+                // Restore notification settings
+                if (notificationsEnabled && supportsNotifications) {
+                    document.getElementById('enableNotifications').checked = true;
+                    document.getElementById('notificationTime').classList.remove('hidden');
+                    if (data.reminderTime) {
+                        document.getElementById('reminderTime').value = data.reminderTime;
+                    }
+                    scheduleNotification();
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            let dateString = null;
+            if (startDate) {
+                const year = startDate.getFullYear();
+                const month = String(startDate.getMonth() + 1).padStart(2, '0');
+                const day = String(startDate.getDate()).padStart(2, '0');
+                dateString = `${year}-${month}-${day}`;
+            }
+            const data = {
+                startDate: dateString,
+                completedDays: Array.from(completedDays),
+                notificationsEnabled: notificationsEnabled,
+                reminderTime: document.getElementById('reminderTime').value
+            };
+            localStorage.setItem('nishmatTracker', JSON.stringify(data));
+        }
+
+        function startJourney() {
+            const input = document.getElementById('startDate');
+            if (!input.value) {
+                alert('Please select a start date');
+                return;
+            }
+
+            // Parse date properly to avoid timezone issues
+            const [year, month, day] = input.value.split('-');
+            startDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+            completedDays.clear();
+            renderCalendar();
+            document.getElementById('calendarSection').classList.remove('hidden');
+            saveData();
+        }
+
+        function resetJourney() {
+            if (confirm('Are you sure you want to reset your 40-day journey? This will clear all your progress.')) {
+                startDate = null;
+                completedDays.clear();
+                localStorage.removeItem('nishmatTracker');
+                document.getElementById('calendarSection').classList.add('hidden');
+                document.getElementById('startDate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        async function toggleNotifications() {
+            const checkbox = document.getElementById('enableNotifications');
+            const timeSection = document.getElementById('notificationTime');
+            
+            if (checkbox.checked) {
+                if (!supportsNotifications) {
+                    alert('Notifications are not supported in this browser');
+                    checkbox.checked = false;
+                    return;
+                }
+
+                // Request notification permission
+                const permission = await Notification.requestPermission();
+                
+                if (permission === 'granted') {
+                    notificationsEnabled = true;
+                    timeSection.classList.remove('hidden');
+                    scheduleNotification();
+                    saveData();
+                } else {
+                    alert('Please enable notifications in your browser settings');
+                    checkbox.checked = false;
+                }
+            } else {
+                notificationsEnabled = false;
+                timeSection.classList.add('hidden');
+                cancelNotification();
+                saveData();
+            }
+        }
+
+        function scheduleNotification() {
+            // Clear any existing notification timer
+            if (window.notificationTimer) {
+                clearTimeout(window.notificationTimer);
+            }
+
+            if (!notificationsEnabled || !startDate) return;
+
+            const reminderTime = document.getElementById('reminderTime').value;
+            const [hours, minutes] = reminderTime.split(':');
+            
+            // Schedule daily check
+            checkAndNotify();
+            
+            // Set up daily recurring check
+            const now = new Date();
+            const scheduledTime = new Date();
+            scheduledTime.setHours(parseInt(hours), parseInt(minutes), 0, 0);
+            
+            // If scheduled time has passed today, schedule for tomorrow
+            if (scheduledTime <= now) {
+                scheduledTime.setDate(scheduledTime.getDate() + 1);
+            }
+            
+            const timeUntilNotification = scheduledTime - now;
+            
+            window.notificationTimer = setTimeout(() => {
+                checkAndNotify();
+                // Reschedule for next day
+                scheduleNotification();
+            }, timeUntilNotification);
+        }
+
+        function checkAndNotify() {
+            if (!notificationsEnabled || !startDate) return;
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Calculate which day of the 40 we're on
+            const daysDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            
+            if (daysDiff >= 1 && daysDiff <= 40) {
+                const dayKey = daysDiff.toString();
+                
+                // Only notify if today's Nishmat hasn't been completed
+                if (!completedDays.has(dayKey)) {
+                    if (Notification.permission === 'granted') {
+                        new Notification('Nishmat Reminder', {
+                            body: `Day ${daysDiff} of 40 - Time to say Nishmat`,
+                            icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%236b7c5d'/><text x='50' y='70' font-size='50' text-anchor='middle' font-family='serif' fill='white' font-weight='bold'>נ</text></svg>",
+                            tag: 'nishmat-daily',
+                            requireInteraction: false
+                        });
+                    }
+                }
+            }
+        }
+
+        function cancelNotification() {
+            if (window.notificationTimer) {
+                clearTimeout(window.notificationTimer);
+            }
+        }
+
+        function scrollToText() {
+            const prayerSection = document.querySelector('.prayer-section');
+            prayerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function toggleAbout() {
+            const content = document.getElementById('aboutContent');
+            const icon = document.getElementById('expandIcon');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                content.classList.add('expanded');
+                icon.textContent = '×';
+            } else {
+                content.classList.remove('expanded');
+                content.classList.add('hidden');
+                icon.textContent = '+';
+            }
+            
+            icon.classList.toggle('expanded');
+        }
+
+        function formatDate(date) {
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}/${day}`;
+        }
+
+        function isSameDay(date1, date2) {
+            return date1.getFullYear() === date2.getFullYear() &&
+                   date1.getMonth() === date2.getMonth() &&
+                   date1.getDate() === date2.getDate();
+        }
+
+        function toggleDay(dayNumber) {
+            const dayKey = dayNumber.toString();
+            if (completedDays.has(dayKey)) {
+                completedDays.delete(dayKey);
+            } else {
+                completedDays.add(dayKey);
+            }
+            saveData();
+            updateProgress();
+            
+            // Update just this cell
+            const cell = document.querySelector(`[data-day="${dayNumber}"]`);
+            if (cell) {
+                if (completedDays.has(dayKey)) {
+                    cell.classList.add('completed');
+                    cell.innerHTML = cell.innerHTML.replace('</div>', '✓</div>');
+                } else {
+                    cell.classList.remove('completed');
+                    cell.innerHTML = cell.innerHTML.replace('✓', '');
+                }
+            }
+        }
+
+        function updateProgress() {
+            const completed = completedDays.size;
+            const remaining = 40 - completed;
+            const percentage = (completed / 40) * 100;
+
+            document.getElementById('daysCompleted').textContent = completed;
+            document.getElementById('daysRemaining').textContent = remaining;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            for (let i = 1; i <= 40; i++) {
+                const currentDate = new Date(startDate);
+                currentDate.setDate(startDate.getDate() + i - 1);
+
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+                cell.setAttribute('data-day', i);
+                
+                if (completedDays.has(i.toString())) {
+                    cell.classList.add('completed');
+                }
+
+                if (isSameDay(currentDate, today)) {
+                    cell.classList.add('today');
+                }
+
+                cell.innerHTML = `
+                    <div class="day-number">${i}</div>
+                    <div class="day-date">${formatDate(currentDate)}</div>
+                    ${completedDays.has(i.toString()) ? '<span class="checkmark">✓</span>' : ''}
+                `;
+
+                cell.addEventListener('click', () => toggleDay(i));
+                grid.appendChild(cell);
+            }
+
+            updateProgress();
+        }
+
+        // Initialize
+        loadData();
+
+        // Set today's date as default
+        if (!startDate) {
+            const today = new Date();
+            document.getElementById('startDate').value = today.toISOString().split('T')[0];
+        }
+    </script>
+</body>
+</html>
